@@ -30,7 +30,7 @@ def bootstrap() -> Settings:
     """Set up Qt + the settings store the same way the GUI does."""
     _qapp()
     from PySide6.QtCore import QCoreApplication
-    QCoreApplication.setOrganizationDomain("com.leemin")
+    QCoreApplication.setOrganizationDomain("com.goldenshq")
     QCoreApplication.setApplicationName("GoldenNugget")
     return Settings("settings")
 

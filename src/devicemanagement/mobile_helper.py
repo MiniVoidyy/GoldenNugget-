@@ -49,7 +49,7 @@ from src.exceptions.nugget_exception import NuggetException
 
 log = logging.getLogger("GoldenNugget.mobile_helper")
 
-MOBILE_APP_BUNDLE_ID = "com.awesomenull.goldennugget"
+MOBILE_APP_BUNDLE_ID = "com.goldenshq.goldennugget"
 MOBILE_APP_NAME = "GoldenNugget Mobile"
 PAIRING_FILE_NAME = "pairingfile.mobiledevicepairing"
 
@@ -360,8 +360,8 @@ async def is_mobile_app_installed(udid: str, bundle_id: str = MOBILE_APP_BUNDLE_
     """Info about the installed mobile app on the device, or ``None``.
 
     The bundle id is matched by PREFIX: our in-repo engine signs the app with
-    free provisioning, which renames ``com.awesomenull.goldennugget`` to
-    ``com.awesomenull.goldennugget.<TEAM_ID>`` (an exact-equality lookup
+    free provisioning, which renames ``com.goldenshq.goldennugget`` to
+    ``com.goldenshq.goldennugget.<TEAM_ID>`` (an exact-equality lookup
     returned None and the helper kept claiming the app was not installed).
     """
     apps = await _installed_apps(udid)

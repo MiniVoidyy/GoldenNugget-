@@ -54,6 +54,7 @@ from pymobiledevice3.services.mobilebackup2 import (
 from PySide6.QtCore import QCoreApplication
 
 from src.devicemanagement.progress_status import BackupStatus
+from src.exceptions.device_errors import is_connection_error
 from src.exceptions.nugget_exception import (
     BackupDiskSpaceError,
     BackupStorageError,
@@ -680,13 +681,17 @@ class ProtectiveBackupService(Mobilebackup2Service):
     async def connect(self, max_retries: int = 5):
         from src.utils.async_retry import async_retry
 
-        retryable = (_pm3_exc.ConnectionTerminatedError, ConnectionError,
-                     OSError, asyncio.TimeoutError)
+        # usbmux answers a refused service socket with ConnectionFailedError
+        # (Number 3), which is a MuxException -- neither an OSError nor a
+        # ConnectionError. It used to escape on the first attempt, which is
+        # exactly what a device that is still locking/unlocking does on
+        # Windows. Classify it with the shared helper (as the rest of the
+        # backup/restore code does) instead of a hand-picked tuple.
         base_connect = super().connect
         return await async_retry(
             base_connect,
             max_retries,
-            retry_if=lambda e: isinstance(e, retryable),
+            retry_if=is_connection_error,
             exp_cap=15,
             on_retry=lambda attempt, total, e, delay: print(
                 f"[ProtectiveBackup] mobilebackup2 connect failed "
@@ -793,8 +798,16 @@ async def perform_protective_backup(
 ) -> bool:
     report_progress = progress_callback
     authentication_presented = False
+    # A refused usbmux socket while *starting* the backup is safe to retry: no
+    # payload has been written yet. Once DeviceLink reports progress, a retry
+    # would re-upload files and could leave a truncated master, so it must not
+    # happen (see the startup retry loop below).
+    backup_started = [False]
 
     def progress_callback(progress):
+        if (isinstance(progress, (int, float)) and not isinstance(progress, bool)
+                and progress > 0):
+            backup_started[0] = True
         if report_progress is not None and not authentication_presented:
             report_progress(progress)
 
@@ -884,41 +897,70 @@ async def perform_protective_backup(
         return keep
 
     is_encrypted = False
+    # usbmux can refuse a service socket while the device is settling after a
+    # lock/unlock or reconnect (Number 3 / ConnectionFailedError on Windows).
+    # The failure used to abort the whole cache refresh even though nothing had
+    # been transferred yet. Retry a few times, but ONLY before the first byte
+    # of backup progress: a mid-transfer retry would re-upload payloads and
+    # could leave a truncated master behind.
+    max_startup_attempts = 3
     try:
-        async with ProtectiveBackupService(
-                lockdown_client, include_posterboard=include_posterboard,
-                authentication_callback=authentication_changed) as mb:
+        for backup_attempt in range(1, max_startup_attempts + 1):
+            backup_started[0] = False
+            _pb_names_to_db.clear()
+            _totals.update({"seen": 0, "kept": 0, "containers": 0})
             try:
-                is_encrypted = await mb.get_will_encrypt()
-            except Exception:
-                pass
-            # Keychain inclusion follows the device's real encryption state unless
-            # the caller pinned it explicitly — saves a redundant round-trip before
-            # this call. The filter callback above reads ``include_keychain`` by
-            # reference, so it picks up the resolved value.
-            if include_keychain is None:
-                include_keychain = is_encrypted
-            if is_encrypted:
-                log_info("Backup encryption already enabled on device.")
-                progress_callback("Using existing backup encryption...")
-            else:
-                progress_callback("Creating protective backup (unencrypted)...")
-            # Name the mode explicitly: "the cache did nothing" reports all
-            # traced back to an encrypted master that was silently rejected by
-            # locate(), so every apply ran a full backup instead of a diff.
-            log_info(f"Protective backup mode: {'incremental' if incremental_ok else 'full'} "
-                     f"| root={backup_root} | encrypted={is_encrypted} "
-                     f"| silence budget={recv_timeout_secs():g}s")
-            try:
-                await mb.backup(full=not incremental_ok, backup_directory=backup_root,
-                                progress_callback=progress_callback,
-                                filter_callback=_filter_callback)
-            except NotEnoughDiskSpaceError as e:
-                message = str(e).strip() or backup_disk_space_message(backup_root)
-                log_warn(message)
-                if progress_callback:
-                    progress_callback(message)
-                raise BackupDiskSpaceError(message) from e
+                async with ProtectiveBackupService(
+                        lockdown_client, include_posterboard=include_posterboard,
+                        authentication_callback=authentication_changed) as mb:
+                    try:
+                        is_encrypted = await mb.get_will_encrypt()
+                    except Exception:
+                        pass
+                    # Keychain inclusion follows the device's real encryption state unless
+                    # the caller pinned it explicitly — saves a redundant round-trip before
+                    # this call. The filter callback above reads ``include_keychain`` by
+                    # reference, so it picks up the resolved value.
+                    if include_keychain is None:
+                        include_keychain = is_encrypted
+                    if is_encrypted:
+                        log_info("Backup encryption already enabled on device.")
+                        progress_callback("Using existing backup encryption...")
+                    else:
+                        progress_callback("Creating protective backup (unencrypted)...")
+                    # Name the mode explicitly: "the cache did nothing" reports all
+                    # traced back to an encrypted master that was silently rejected by
+                    # locate(), so every apply ran a full backup instead of a diff.
+                    log_info(f"Protective backup mode: {'incremental' if incremental_ok else 'full'} "
+                             f"| root={backup_root} | encrypted={is_encrypted} "
+                             f"| silence budget={recv_timeout_secs():g}s")
+                    try:
+                        await mb.backup(full=not incremental_ok, backup_directory=backup_root,
+                                        progress_callback=progress_callback,
+                                        filter_callback=_filter_callback)
+                    except NotEnoughDiskSpaceError as e:
+                        message = str(e).strip() or backup_disk_space_message(backup_root)
+                        log_warn(message)
+                        progress_callback(message)
+                        raise BackupDiskSpaceError(message) from e
+                break
+            except Exception as e:
+                media_failed = (afc_media_task is not None and afc_media_task.done()
+                                and not afc_media_task.cancelled())
+                if (backup_attempt < max_startup_attempts and not backup_started[0]
+                        and is_connection_error(e) and not media_failed):
+                    delay = min(2 ** backup_attempt, 8)
+                    log_warn(f"Protective backup could not start "
+                             f"(attempt {backup_attempt}/{max_startup_attempts}): "
+                             f"{type(e).__name__}: {e} — retrying in {delay}s")
+                    progress_callback(BackupStatus(QCoreApplication.translate(
+                        "Nugget",
+                        "Connection interrupted while starting the backup — "
+                        "retrying ({0}/{1})…").format(backup_attempt,
+                                                      max_startup_attempts), "backup"))
+                    await asyncio.sleep(delay)
+                    continue
+                raise
     except BaseException:
         if afc_media_task is not None:
             # The backup failed — the media pull (still uploading user data) is

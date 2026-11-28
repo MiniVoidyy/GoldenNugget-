@@ -2,7 +2,7 @@
 
 The dialog drives the steps the mobile app needs from a desktop host (the
 device is already paired with GoldenNugget, which is exactly the record
-``com.awesomenull.goldennugget``'s minimuxer wants):
+``com.goldenshq.goldennugget``'s minimuxer wants):
 
   1. **Sign in with Apple ID && Sideload** — the recommended path. Behind it
      runs the ``gn-sideload`` engine (``tools/sideload-engine`` in this repo,

@@ -454,6 +454,49 @@ class RestoreCacheThread(QThread):
         except Exception:
             return ""
 
+def cache_update_alert(exc: Exception, traceback_text: str) -> ApplyAlertMessage:
+    """Build the user-facing alert for a failed cache refresh.
+
+    A locked/rebooting device is an expected state, not an application crash:
+    routing it through the crash dialog produced a wall of "detected an error"
+    popups (and, before the QDialog enum fix, a second crash inside the crash
+    handler). Report those as an actionable warning instead; genuine code
+    failures still go through the crash dialog with the full traceback.
+    """
+    from src.exceptions.device_errors import (
+        is_connection_error,
+        is_device_lock_required_error,
+    )
+
+    locked = is_device_lock_required_error(exc)
+    if locked or is_connection_error(exc):
+        if locked or "208" in str(exc):
+            hint = QCoreApplication.translate(
+                "Nugget",
+                "the device is locked. Unlock it, keep it awake, then try again.")
+        else:
+            hint = QCoreApplication.translate(
+                "Nugget",
+                "the device connection was interrupted. Check the cable and try again.")
+        return ApplyAlertMessage(
+            QCoreApplication.translate(
+                "Nugget", "Could not refresh the backup cache because {0} ({1})"
+            ).format(hint, exc),
+            title=QCoreApplication.translate("Nugget", "Update Cache"),
+            icon=QMessageBox.Warning,
+            detailed_txt=traceback_text,
+        )
+    return ApplyAlertMessage(
+        QCoreApplication.translate(
+            "Nugget", "Failed to update the backup cache: {0}").format(exc),
+        title=QCoreApplication.translate("Nugget", "Update Cache"),
+        icon=QMessageBox.Critical,
+        detailed_txt=traceback_text,
+        exc_type=type(exc),
+        exc_value=exc,
+    )
+
+
 class CacheUpdateThread(QThread):
     """Force a refresh of the backup cache master (pre-apply "Update Cache").
 
@@ -501,14 +544,7 @@ class CacheUpdateThread(QThread):
             self._error_msg = f"{type(e).__name__}: {e}"
             traceback_str = traceback.format_exc()
             log.error("cache update failed: %s\n%s", e, traceback_str)
-            self.alert.emit(ApplyAlertMessage(
-                f"Failed to update the backup cache: {e}",
-                title="Update Cache",
-                icon=QMessageBox.Critical,
-                detailed_txt=traceback_str,
-                exc_type=type(e),
-                exc_value=e,
-            ))
+            self.alert.emit(cache_update_alert(e, traceback_str))
         self.finished_with_result.emit(self.success, self._error_msg)
 
 

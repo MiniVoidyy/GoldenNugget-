@@ -188,7 +188,7 @@ if platform == "darwin":
     # -------------------------
 
     args.append('--windowed')
-    args.append('--osx-bundle-identifier=com.leemin.Nugget')
+    args.append('--osx-bundle-identifier=com.goldenshq.goldennugget')
 
     try:
         import secrets_nugget.compile_config as compile_config

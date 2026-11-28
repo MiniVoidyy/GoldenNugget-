@@ -255,7 +255,7 @@ navigating to Settings. The module is deliberately split in two:
 
 Settings → Device → **"GoldenNugget Mobile Helper"** sideloads the on-device
 port (`GoldensHQ/GoldenNugget-mobile`, bundle id
-`com.awesomenull.goldennugget`) onto the connected iPhone and delivers its
+`com.goldenshq.goldennugget`) onto the connected iPhone and delivers its
 **RemotePairing** pairing record — the transport the app needs on iOS 26.4+.
 The pairing section is a single button, **"Send Remote Pairing"**.
 
@@ -345,7 +345,7 @@ The pairing section is a single button, **"Send Remote Pairing"**.
   user to send it while the app is closed and reopen it afterwards.
 - **Device quirks (both hit live in the field):**
   - the engine's free provisioning renames the bundle id at signing time to
-    `com.awesomenull.goldennugget.<TEAM_ID>` (e.g. `…goldennugget.R56X75AKLF`);
+    `com.goldenshq.goldennugget.<TEAM_ID>` (e.g. `…goldennugget.R56X75AKLF`);
     installation checks and house_arrest vends must match by PREFIX (`_match_mobile_app`
     in `mobile_helper.py`), an exact-equality lookup reports "not installed";
   - `VendDocuments` on this app serves a dead AFC root (every op fails with
@@ -484,6 +484,14 @@ backup in the persistent app-data store
   `_SUMMARY_UPDATE_CACHE`). Picking it runs `device_manager.refresh_backup_cache`
   on a `CacheUpdateThread` (modal `QProgressDialog`) and re-opens the summary
   with the fresh date; confirming proceeds with the refreshed cache.
+  `refresh_backup_cache` retries the whole refresh on connection errors (a
+  failed refresh rolls the retained master back first), and
+  `ProtectiveBackupService.connect` / `perform_protective_backup` retry usbmux
+  `ConnectionFailedError` (Number 3) during *startup* only — never after backup
+  progress has started, so a partial master can't be re-uploaded. Expected
+  lock/connection states are reported by `cache_update_alert` as an actionable
+  warning, not a crash dialog. Offline suite:
+  `tools/test_cache_update_recovery.py`.
 - The master's Manifest.db stays FULL (rows for mid-stream-drained payloads
   remain), so `perform_protective_backup(incremental_ok=True)` runs a true
   incremental refresh — repeat applies upload only what changed on the device.
@@ -850,6 +858,10 @@ backup in the persistent app-data store
   button (copies the full traceback to the clipboard) and a **"Continue"**
   button that dismisses the dialog and lets the session keep running (no
   data-loss exit). `KeyboardInterrupt` is still allowed to exit normally.
+- `show_error_dialog()` compares `exec()` with `QDialog.DialogCode.Accepted`,
+  never `dialog.Accepted` — `Accepted` is an enum member, not an attribute of a
+  `QDialog` instance (that AttributeError used to crash the crash handler and
+  stack a second dialog on every failed apply/cache update).
 - **NEVER build/exec a dialog from a worker thread — the handler is
   thread-aware by contract.** A crash reported off the GUI thread (exception
   escaping a QThread run(), a slot PySide executed in the emitter's thread)

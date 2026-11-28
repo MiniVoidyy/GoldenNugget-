@@ -147,7 +147,7 @@ def main() -> int:
     from src.gui.bootstrap import configure_appearance
     configure_appearance(app, os.path.dirname(__file__))
 
-    QCoreApplication.setOrganizationDomain("com.leemin")
+    QCoreApplication.setOrganizationDomain("com.goldenshq")
     QCoreApplication.setApplicationName("GoldenNugget")
     from src.controllers.settings import Settings
     settings = Settings("settings")

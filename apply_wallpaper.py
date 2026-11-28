@@ -17,7 +17,7 @@ import sys
 def _qapp():
     from PySide6.QtCore import QCoreApplication
     from PySide6.QtWidgets import QApplication
-    QCoreApplication.setOrganizationDomain("com.leemin")
+    QCoreApplication.setOrganizationDomain("com.goldenshq")
     QCoreApplication.setApplicationName("GoldenNugget")
     return QApplication.instance() or QApplication(sys.argv)
 

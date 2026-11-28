@@ -441,7 +441,7 @@ def main(argv: list = None) -> int:
     from PySide6.QtWidgets import QApplication
     if QApplication.instance() is None:
         QApplication(sys.argv)
-    QCoreApplication.setOrganizationDomain("com.leemin")
+    QCoreApplication.setOrganizationDomain("com.goldenshq")
     QCoreApplication.setApplicationName("GoldenNugget")
     try:
         return asyncio.run(run(args))

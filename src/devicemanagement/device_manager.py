@@ -1211,21 +1211,41 @@ Returns (PreparedBackup, posterboard_db_ok). When the PosterBoard
                 "The backup cache is disabled. Enable 'Use Fast Backup Cache "
                 "(Experimental)' in Settings → Backup first.")
 
+        from src.exceptions.device_errors import is_connection_error
         from src.restore.protective import ProtectiveBackupCache, is_backup_encrypted
+        from src.utils.async_retry import async_retry
+
         use_afc_media = afc_media_enabled(self.pref_manager.use_afc_media)
-        async with lockdown_session(udid) as lc:
-            encrypted = await is_backup_encrypted(lc)
-            cache = ProtectiveBackupCache(udid,
-                                          product_version=self.get_current_device_version(),
-                                          encrypted=encrypted)
-            update_label(QCoreApplication.tr("Updating backup cache..."))
-            master_root = await cache.refresh(
-                lc, progress_callback=self._backup_progress(update_label, str(cache.master_root)),
-                include_photos=True, include_posterboard=False,
-                include_keychain=encrypted,
-                include_afc_media=use_afc_media)
-            log_info(f"Backup cache refreshed for {udid}")
-        return master_root
+
+        async def _attempt_refresh() -> str:
+            async with lockdown_session(udid) as lc:
+                encrypted = await is_backup_encrypted(lc)
+                cache = ProtectiveBackupCache(udid,
+                                              product_version=self.get_current_device_version(),
+                                              encrypted=encrypted)
+                update_label(QCoreApplication.tr("Updating backup cache..."))
+                master_root = await cache.refresh(
+                    lc, progress_callback=self._backup_progress(update_label, str(cache.master_root)),
+                    include_photos=True, include_posterboard=False,
+                    include_keychain=encrypted,
+                    include_afc_media=use_afc_media)
+                log_info(f"Backup cache refreshed for {udid}")
+            return master_root
+
+        # A refused usbmux socket can happen anywhere in the refresh (opening
+        # the lockdown session, mobilebackup2, its helper services, or the AFC
+        # media pull). The cache rolls a failed refresh back before raising, so
+        # retrying the whole operation is safe and avoids a spurious "cache
+        # update failed" dialog when the device was merely locking/unlocking.
+        def _on_retry(attempt, total, error, delay):
+            log_warn(f"Backup cache refresh interrupted ({attempt}/{total}): "
+                     f"{type(error).__name__}: {error} — retrying in {delay}s")
+            update_label(QCoreApplication.tr(
+                "Device connection interrupted — retrying backup cache refresh…"))
+
+        return await async_retry(
+            _attempt_refresh, 3, retry_if=is_connection_error,
+            exp_cap=8, on_retry=_on_retry)
 
     async def _backup_posterboard_database(self, update_label=lambda x: None, force: bool = False):
         """Fetch the device's PosterBoard sqlite database before applying wallpapers.

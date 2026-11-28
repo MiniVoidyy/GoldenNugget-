@@ -29,7 +29,7 @@ from PySide6.QtCore import QCoreApplication, QStandardPaths
 app = QCoreApplication(sys.argv)
 app.setApplicationName("GoldenNugget")
 app.setOrganizationName("GoldenNugget")
-app.setOrganizationDomain("com.leemin")
+app.setOrganizationDomain("com.goldenshq")
 
 from src.controllers.settings import Settings
 from src.restore import storage

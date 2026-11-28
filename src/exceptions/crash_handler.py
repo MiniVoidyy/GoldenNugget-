@@ -398,7 +398,13 @@ def show_error_dialog(summary: str, traceback_text: str, info: Optional[dict] = 
         return False
     dialog = CrashDialog(summary=summary, traceback_text=traceback_text,
                          info=info, backup_path=backup_path, on_restore=on_restore)
-    return _exec_dialog_on_gui_thread(dialog) == dialog.Accepted
+    # ``Accepted`` is a QDialog.DialogCode enum member, not an attribute of a
+    # QDialog *instance*. ``dialog.Accepted`` raised AttributeError inside the
+    # crash handler itself (every apply/cache failure then produced a second,
+    # nested "crash"), so compare against the enum explicitly. QMessageBox
+    # instances happen to expose ``Accepted``, which is where the old form
+    # came from.
+    return _exec_dialog_on_gui_thread(dialog) == QDialog.DialogCode.Accepted
 
 
 # Core presenter for the crash dialog (src/gui wiring injects it; tests may
