@@ -24,7 +24,7 @@ See the [installation guide](https://github.com/GoldensHQ/GoldenNugget/wiki/Inst
 Requirements
 Python 3.14 (older cloud also work)\
 QT 6.9.6+ (6.12 is recommended)\
-Rust (Mobile companion)\
+Rust (Mobile companion)
 
 1. Install the device connection tools listed in [Requirements](#requirements).
 2. Create and activate a virtual environment:
