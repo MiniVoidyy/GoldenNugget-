@@ -310,7 +310,12 @@ class DeviceBarMixin:
         import logging
 
         from src.exceptions.device_errors import is_connection_error
-        if self._device_reconnect_expected() and is_connection_error(alert.exc_value):
+        # Informational alerts (encryption disabled, scan timeout, empty device
+        # list) carry no exception, so ``exc_value`` is None; only treat the
+        # alert as a reboot reconnect when there is an exception to classify.
+        alert_error = getattr(alert, "exc_value", None)
+        if (alert_error is not None and self._device_reconnect_expected()
+                and is_connection_error(alert_error)):
             logging.getLogger('GoldenNugget.refresh').debug(
                 'Device is reconnecting after reboot: %s', alert.exc_value)
             self._device_change_refresh_pending = True
@@ -324,7 +329,7 @@ class DeviceBarMixin:
             PasswordRequiredError,
             UserDeniedPairingError,
         )
-        error = getattr(alert, "exc_value", None)
+        error = alert_error
         if isinstance(error, PasswordRequiredError):
             self._connection_action = "unlock"
         elif isinstance(error, PairingDialogResponsePendingError):

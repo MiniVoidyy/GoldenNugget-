@@ -7,7 +7,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pymobiledevice3.exceptions import PasswordRequiredError
 
-from src.exceptions.device_errors import is_device_locked_error
+from src.exceptions.device_errors import (
+    is_connection_error,
+    is_device_locked_error,
+    is_find_my_error,
+    is_icloud_restore_in_progress,
+)
 
 
 class DeviceErrors(unittest.TestCase):
@@ -26,6 +31,14 @@ class DeviceErrors(unittest.TestCase):
                         "ErrorCode 205: missing payload in backup 208"):
             with self.subTest(message=message):
                 self.assertFalse(is_device_locked_error(RuntimeError(message)))
+
+    def test_missing_exception_is_not_a_connection_error(self):
+        # The GUI feeds informational alerts (exc_value=None) through the same
+        # classifier after every apply; it must answer instead of raising.
+        for classifier in (is_connection_error, is_find_my_error,
+                           is_icloud_restore_in_progress):
+            with self.subTest(classifier=classifier.__name__):
+                self.assertFalse(classifier(None))
 
 
 if __name__ == "__main__":

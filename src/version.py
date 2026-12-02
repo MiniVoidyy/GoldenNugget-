@@ -5,7 +5,7 @@ backend (hotload, crash handling, logging, update checks) never depends on the
 GUI package. ``src/gui/version.py`` re-exports them for the GUI side.
 """
 
-App_Version = "9.7.11"
+App_Version = "9.7.12"
 App_Build = 0
 
 # Top-level key used by files GoldenNugget writes to record which build wrote

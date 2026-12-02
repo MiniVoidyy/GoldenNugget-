@@ -677,6 +677,26 @@ backup in the persistent app-data store
   hold plaintext-injected rows (per-file wrapped keys → MBErrorDomain/205), so
   on those the tweaks still ride the sparse pass; PosterBoard-only edge cases
   keep injecting just the AppDomain rows.
+- **Sparse-delivered files are held out of the restore copy** (issue #98).
+  When the tweaks ride Phase 2 (encrypted backup), they land BEFORE the Phase 3
+  protective restore, and the backup was captured before them: its rows for
+  those exact paths are pre-apply state, and the preference retention rule kept
+  them, so Phase 3 replayed e.g. `DatabaseDomain/com.apple.xpc.launchd/disabled.plist`
+  over the freshly applied daemons change while the apply reported success.
+  `restore_files` therefore passes the exact `(domain, relative path)` pairs it
+  delivers to `clean_backup_for_restore(live_paths=...)`, whose keep predicate
+  (`_keep_protective_entry`) drops just those rows from the restore copy — on
+  both the plain and the encrypted prune paths. Apply targets only: every other
+  preference baseline is still captured/restored, and the inject-all path
+  passes nothing (injection already replaced those rows with the new payloads).
+  The prune also fills an `outcome` dict (`protected` / `absent` path labels,
+  or a `reason` when it could not run — no manifest, encrypted without a
+  password, unreadable manifest) which `_restore_ios27` forwards to
+  `apply_delivery_report` (`src/restore/delivery_report.py`);
+  `device_manager.start_restore` turns a reason into an explicit "could not
+  confirm the tweaks survived the data restore" line in the success dialog, so
+  "backup restored" and "tweak verified" are never conflated. Offline suite:
+  `tools/test_delivery_protection.py`.
 - **Preference baselines** (`_prepare_preference_merges` in `src/restore/inject.py`):
   every preference tweak (`is_preference_file` targets) is MERGED onto the
   device's current file from the backup. A file with NO manifest row does not
@@ -788,7 +808,13 @@ backup in the persistent app-data store
 ### `clean_backup_for_restore()` (src/restore/protective.py)
 - Prunes Manifest.db to protective files only (temp-table keep-set, single DELETE)
 - Removes orphaned payload files
-- Skipped for encrypted backups (device handles it)
+- Encrypted backups are pruned through
+  `Mobilebackup2Service.prune_backup_manifest(password=...)` when a manifest
+  password is known (decrypt → prune → re-encrypt in place); without one the
+  prune is skipped
+- `live_paths` / `outcome`: drops the pre-apply rows of files this apply
+  delivers through the Phase 2 sparse pass, so the later protective restore
+  cannot replay them (issue #98) — see Phase 1 above
 
 ### `_restore_protective_backup()` (src/restore/restore.py)
 - Restores the pruned backup after the security recovery
@@ -845,6 +871,11 @@ backup in the persistent app-data store
   heuristics ("connection", "incomplete", "terminated") — same single
   definition in `device_errors.py`
 - Retry logic: 3 attempts with backoff `min(2**attempt, 15)`s — actual delays are 2s and 4s
+- `is_connection_error()` / `is_icloud_restore_in_progress()` / `is_find_my_error()`
+  return `False` for a missing (``None``) exception: informational alerts (encryption
+  still enabled, scan timeout, empty device list) reach the GUI's `_connection_alert()`
+  with `exc_value=None`, and during the post-apply reboot grace period the old code
+  raised `AttributeError: 'NoneType' object has no attribute '__cause__'` on every scan
 - Used in all backup/restore operations
 
 ### Global Crash Handler (src/exceptions/crash_handler.py)

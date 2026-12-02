@@ -88,6 +88,19 @@ class DeviceReconnectTests(unittest.TestCase):
                     exc_value=ConnectionFailedError('unreachable')))
         self.assertEqual(window._last_connection_error, 'persistent cable error')
 
+    def test_exceptionless_alert_during_reconnect_is_reported_not_raised(self):
+        # A scan that reports an informational problem (encryption still on,
+        # empty device list) has no exc_value. After every apply the reboot
+        # grace period is active, and that alert used to crash the handler.
+        window = ReconnectWindow()
+        with patch('src.gui.main_window_mixins.time.monotonic', return_value=100):
+            window._expect_device_reboot()
+            with self.assertLogs('GoldenNugget.refresh', level='WARNING'):
+                window._connection_alert(ApplyAlertMessage(
+                    'Backup encryption is enabled on your iPhone.'))
+        self.assertEqual(window._last_connection_error,
+                         'Backup encryption is enabled on your iPhone.')
+
     def test_unrelated_errors_during_grace_period_are_still_reported(self):
         window = ReconnectWindow()
         with patch('src.gui.main_window_mixins.time.monotonic', return_value=100):

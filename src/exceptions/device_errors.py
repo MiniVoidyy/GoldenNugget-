@@ -8,6 +8,10 @@ import pymobiledevice3.exceptions as pm3_exc
 
 def is_find_my_error(exc: BaseException) -> bool:
     """Recognize explicit Find My restore errors, including wrapped causes."""
+    if not isinstance(exc, BaseException):
+        # Alerts raised without an attached exception (exc_value=None) go
+        # through here from the GUI, so None must not be traversed.
+        return False
     pending = [exc]
     inspected = set()
     while pending:
@@ -26,6 +30,8 @@ def is_find_my_error(exc: BaseException) -> bool:
 
 
 def is_icloud_restore_in_progress(exc: BaseException) -> bool:
+    if not isinstance(exc, BaseException):
+        return False
     pending = [exc]
     seen = set()
     while pending:
@@ -54,7 +60,13 @@ def is_device_locked_error(exc: Exception) -> bool:
 
 
 def is_connection_error(exc: Exception) -> bool:
-    """Check if an exception is a transient connection failure worth retrying."""
+    """Check if an exception is a transient connection failure worth retrying.
+
+    ``exc`` may be ``None``: informational alerts (no attached exception) are
+    delivered through the same GUI path as real connection failures.
+    """
+    if not isinstance(exc, BaseException):
+        return False
     from src.exceptions.nugget_exception import PosterBoardBackupEncryptionError
     if isinstance(exc, PosterBoardBackupEncryptionError) or is_icloud_restore_in_progress(exc):
         return False
