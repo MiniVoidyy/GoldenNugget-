@@ -6,9 +6,9 @@
 [Download](https://github.com/GoldensHQ/GoldenNugget/releases/latest) · [Wiki](https://github.com/GoldensHQ/GoldenNugget/wiki) · [Report a bug](https://github.com/GoldensHQ/GoldenNugget/issues/new/choose) · [Discussions](https://github.com/GoldensHQ/GoldenNugget/discussions)
 
 > [!WARNING]
-> **Back up your device before applying tweaks.** GoldenNugget can cause data loss, boot loops, or other unexpected device problems. Use this project at your own risk; the authors are not responsible for damage to your device or data. See the [full disclaimer](docs/DISCLAIMER.md).
+> **Always better to backup than losing data!** GoldenNugget Developers or any team member have zero responsibility for your data losses!
 
-Unlock your device's full potential, with experimental iOS 27 support!
+Unlock your device's full potential, with iOS 27 support!
 
 Customize your device with animated wallpapers, disable pesky daemons, and more!
 
@@ -22,8 +22,8 @@ See the [installation guide](https://github.com/GoldensHQ/GoldenNugget/wiki/Inst
 
 ## Running from source
 Requirements
-Python 3.10+
-Qt 6.12.0+
+Python 3.14 (older cloud also work)
+QT 6.9.6+ (6.12 is recommended)
 Rust (Mobile companion)
 
 1. Install the device connection tools listed in [Requirements](#requirements).
@@ -36,46 +36,20 @@ python -m venv .venv
 # macOS/Linux
 source .venv/bin/activate
 ```
-
-3. Install the pinned dependencies and start GoldenNugget:
-
+or do it via uv
 ```bash
-python -m pip install -r requirements.txt
-python main_app.py
+uv venv
+# Linux/macOS
+source .venv/bin/activate 
+# PowerShell (Windows)
+.\.venv\Scripts\Activate.ps1
+3. Install the pinned dependencies and start GoldenNugget:
 ```
 
-Make a full device backup before applying tweaks. Use `python main_app.py --test-mode`
-to open the interface with mock devices and no iPhone connected.
-
-## Compatibility
-
-| Component | Supported | Notes |
-| --- | --- | --- |
-| iOS | 26.2–27.x | Older versions are blocked by the app. |
-| Windows | Apple Devices or iTunes | Install one before connecting an iPhone. |
-| Linux | `usbmuxd` and `libimobiledevice` | Both are required for USB access. |
-| Linux (release) | glibc 2.34+ (x86_64) | The frozen build runs where PySide6 itself runs. Debian 12, Ubuntu 22.04, RHEL 9, Mint 21+. Source runs on Python 3.10+ on any distro (release builds use 3.15). |
-| Python | 3.10+ | Use the pinned packages in `requirements.txt`. |
-
-## FAQ
-
-<details>
-<summary>Why does GoldenNugget make its own backup if I already have one?</summary>
-
-On iOS 27, GoldenNugget restores your data from the protective backup it makes right before applying, not from your own backup, so don't skip this step. If there isn't enough disk space for that backup, the apply stops before the phone is changed. The phone is usually not wiped, but in rare cases it reboots into a recovery mode that erases its data, and then that backup is the only way back. iOS 26 never wipes, and it does not make this backup. Keep your own backup as well, in case something goes wrong. Make sure the computer has enough free space, and never delete the protective backup or cache while an apply or recovery is in progress. You can move it in **Settings → Backup → Backup/Cache Location**.
-</details>
-
-<details>
-<summary>How do I install the macOS app?</summary>
-
-Download `GoldenNugget-macOS-Universal2.dmg` from the [latest release](https://github.com/GoldensHQ/GoldenNugget/releases/latest), open it and copy GoldenNugget to Applications. It needs macOS 14.4 or newer. The app isn't notarized, so on first launch go to **System Settings → Privacy & Security** and choose **Open Anyway**.
-</details>
-
-<details>
-<summary>Apply is stuck. What should I do?</summary>
-
-Keep the phone connected and unlocked, and don't close GoldenNugget. While the phone reboots, the app waits up to 20 minutes for it to come back and then offers **Abort** or **Resume**. Choose **Resume** if the phone is still restarting. If nothing moves, recover your data with **Settings → Backup → Restore Data From Backup**, then report the bug with **Settings → Support → App Log → Export Diagnostics** attached. The same export is available from **Open application log** on the apply result card.
-</details>
+```bash
+python -m pip install -r requirements.txt # replace with legacy if needed
+python main_app.py
+```
 
 ## Discord server
 Need support? Join our [Discord Server][server].
@@ -103,8 +77,7 @@ with GoldenNugget's rules, previews it on a virtual iPhone and submits it to the
   - Make your own with [Batter Builder](https://github.com/GoldensHQ/GoldenNugget-TemplateBuilder/releases/latest), a visual editor for templates with community tweaks
   - See documentation on the structure of batter files in [documentation.md](documentation.md)
 - Status Bar
-  - Live preview of the Lock Screen and Home Screen status bar before applying
-  - iOS 26 and below: full override set
+  - iOS 26:
     - Change carrier name
     - Change secondary carrier name
     - Enable/Disable the primary or secondary carriers
@@ -116,11 +89,11 @@ with GoldenNugget's rules, previews it on a virtual iPhone and submits it to the
     - Change breadcrumb text
     - Show numeric WiFi/Cellular strength
     - Hide or show many icons in the status bar
-  - iOS 27 and above: cellular entry only (the rest of the overrides have no
-    equivalent in the new status bar format and are hidden on that page)
+  - iOS 27 and above:
     - Change primary and secondary carrier name
     - Change primary and secondary service badge
     - Change primary and secondary signal bars
+    - Not yet verified on physical hardware, only on the iOS 27 simulator
 - Springboard Options
   - Set Lock Screen Footnote
   - Set Lock Screen Idle Auto-Lock Time
@@ -155,22 +128,10 @@ with GoldenNugget's rules, previews it on a virtual iPhone and submits it to the
   - Hide Respring Icon
   - Play Sound on Paste
   - Show Notifications for System Pastes
-- Liquid Glass (iOS 26.0+): 98 options, searchable in the app
-  - Disable or tone down Liquid Glass: Solarium fallback (iOS 26 only), linked-on, hardware and opt-out checks
-  - Turn off specular highlights, refraction, HDR and shadows for the Dock, folders, widgets and Lock Screen clock
-  - Flat icons everywhere
-  - iOS 27: experimental glass flags (Calistoga, floating and stacked-image effects, debug overlays)
-- Disable Daemons (with a one-tap Recommended set):
-  - System services: thermalmonitord, OTA updates, UsageTrackingAgent, Game Center, Screen Time Agent, ATWAKEUP, Tips, VPN icon, Chinese WLAN service, HealthKit, AirPrint, Assistive Touch, iCloud, Internet Tethering (Personal Hotspot), Passbook, Spotlight, Voice Control, NanoTimeKit, Apple Ads, News, Family Sharing, Video Subscriptions, Web Bookmarks, Apple Watch (Nano) services, Siri backend services, Wi-Fi logging, Maps (geod), Safari Suggestions, Reminders, AirPlay, GameKit, Sidecar, Speech Recognition, Translate, Mock Location, DeviceCheck
-  - Analytics & diagnostics: crash reporting, Wi-Fi, system, audio, ecosystem, call and media analytics, CoreDuet, Insight, Metrics, symptom, statistical and wireless diagnostics, Duet heuristics, decisiond, triald, sociald
+- Liquid Glass 
+- Disable Daemons
 - Icon Themes: custom Home Screen icons and labels as WebClips, plus downloadable icon packs
-- Passcode Themes: custom passcode keypads from `.passthm` packages, written over USB/Wi-Fi with [AirLift] (no reboot)
-- Presets: save, switch, export and import whole tweak setups (`.gnpreset`); see [Portable presets](docs/PORTABLE_AND_DIAGNOSTICS.md)
-- Share a preset as a QR code or a one-line code, and import someone else's setup from a screenshot or pasted text
-- Preset catalog: browse community presets reviewed by the team, check their risk, preview and import them, or submit your own
-- Risk check before every apply: a Low / Medium / High verdict with reasons, and an explicit confirmation for high-risk setups
-- Preview on iPhone: see the Lock Screen and Home Screen with your tweaks, drawn for your model, before applying (also for presets and shared codes)
-- Command line: everything above is scriptable through `python nugget_cli.py --help`, with `--json` output and `--dry-run` applies
+- Passcode Themes: custom passcode keypads from `.passthm` packages, written over USB/Wi-Fi with [AirLift] (no reboot) 
 </details>
 
 ## Screenshots
@@ -203,7 +164,7 @@ with GoldenNugget's rules, previews it on a virtual iPhone and submits it to the
 
 </details>
 
-## Contributors
+## Contributors 
 
 <div align="center">
 
@@ -228,14 +189,10 @@ Want to see your name here? Open a [Pull Request](https://github.com/GoldensHQ/G
 </a>
 
 <div align="center">
-If you find this project useful, consider starring the repo.
+<br>We think you can star this repo if you think this is a good project.</br>
 </div>
 
-> [!NOTE]
-> ## Mobilegestalt
-> Don't even ask me for it. It will NEVER be implemented again. 
-
-## Requirements
+## Requirements:
 <details>
 <summary>Windows</summary>
   
@@ -247,8 +204,6 @@ If you find this project useful, consider starring the repo.
 
   - [usbmuxd][usbmuxdGitHub]
   - [libimobiledevice][libimobiledeviceGitHub]
-
-  If they are missing, GoldenNugget offers to install them (Arch, Debian/Ubuntu, Fedora, openSUSE, Alpine and Void families); the system asks for your administrator password through polkit, so the app never sees it.
 </details>
 
 <details>
@@ -258,48 +213,17 @@ If you find this project useful, consider starring the repo.
   - [PySide6][PySide6Doc] (PySide6-Essentials on non-Linux, selected automatically)
   - [ffmpeg-python](https://pypi.org/project/ffmpeg-python/) (video wallpapers)
   - [opencv-python](https://pypi.org/project/opencv-python/) (video wallpapers)
-  - Python 3.10 or newer
+  - Python 3.15 or newer
 </details>
 
-> All pinned deps are in `requirements.txt` (incl. PyInstaller for building).
+> All pinned deps are in `requirements.txt` and `requirements-legacy.txt` for older systems (incl. PyInstaller for building).
 
 ## Documentation
 
 - [Wiki](https://github.com/GoldensHQ/GoldenNugget/wiki): installation, tweaks, presets, wallpapers and troubleshooting.
-- [Portable presets and diagnostics](docs/PORTABLE_AND_DIAGNOSTICS.md): `.gnpreset` files, diagnostic archives, JSON CLI output and offline wallpaper checks.
+- [Preset formats, portable presets and diagnostics](docs/PORTABLE_AND_DIAGNOSTICS.md): `.gnmpreset`/`.yaml`/`.json` presets, archive assets, diagnostic archives, JSON CLI output and offline wallpaper checks.
 - [Architecture](docs/ARCHITECTURE.md): device connections, background operations and backup/restore internals.
 - [Contributing](CONTRIBUTING.md): contribution guidelines and offline checks.
-
-## Building
-
-Follow [Quick Start](#quick-start) to install the dependencies first.
-The generated `src/qt/mainwindow_ui.py` is committed; no Designer UI generation
-step is required for the current interface.
-
-When changing Qt resources, regenerate the resource module:
-```py
-pyside6-rcc --compress-algo zlib src/qt/resources.qrc -o src/qt/resources_rc.py
-```
-
-Translations live in the [gNugget-i18n repository][i18n] and are synced into
-`src/qt/translations/` automatically, so do not edit the `Nugget_*.ts` files here.
-See [I18N_SETUP.md](I18N_SETUP.md) for the sync, the local Russian catalog and the
-pitfalls of regenerating catalogs with `pyside6-lupdate`.
-
-Build the application for your current platform:
-
-```bash
-python compile.py
-```
-
-Build output is written to `dist/`.
-
-The macOS CI build downloads Qt/PySide6 6.12.0 Universal2 wheels for Python
-3.15 from [QTBuildMacOS](https://github.com/GoldensHQ/QTBuildMacOS).
-Qt compilation, wheel normalization, and shared releases are maintained there;
-this repository builds the application using the published wheels. The current
-runtime requires macOS 14.4 or newer. See the shared repository for local Qt
-build instructions and reuse in other GoldensHQ projects.
 
 ## Contributing and forking
 
@@ -308,15 +232,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [FORKING.md](FORKIN
 ## Credits
 - [awesomenull] Lead developer
 - [Wind0ws11Aero] Co-developer
-- [kik4311] Co-developer
+- [oma][EazvyGitHub] Co-developer
+- [kik4311] Former Co-developer 
 - [mekabrine][mekabrineDiscord] for icons artwork in new ui.
-- [oma][EazvyGitHub] for interface improvements.
-- [Lucide contributors][LucideGitHub] for some of the interface icons.
+- [Lucide contributors][LucideGitHub] for the some interface icons.
 - [Rasmus Andersson][rsmsGitHub] for the Inter font.
 - Translations crowdsourced using [gNugget-i18n repository][i18n]
 - [Prognosticate-X] for [Status Bar research][sbr] on iOS 27
 - [LeminLimez] for creating Nugget.
-- [0xjohnnydev] for [AirLift]
+- [0xjonhnnydev] for [AirLift]
 - [LEGACY] Old translations were crowdsourced using [Nugget POEditor][POEditorJoin]. Thank you everyone who assisted in the translation effort!
 - [PosterRestore][PosterRestoreDiscord] for their help with PosterBoard
   - Special thanks to [dootskyre][dootskyreX], [Middo][MiddoX], [dulark][dularkGitHub], forcequitOS, and pingubow for their work on nugget. It would not have been possible without them!
@@ -380,7 +304,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [FORKING.md](FORKIN
 [HuyTwitter]: https://x.com/Little_34306
 [iTechExpertTwitter]: https://twitter.com/iTechExpert21
 [server]: https://discord.gg/Rm6r4zeE3y
-[0xjohnnydev]: https://github.com/0xjohnnydev
+[0xjonhnnydev]: https://github.com/0xjohnnydev
 [awesomenull]: https://github.com/awesomenull-dev
 [kik4311]: https://github.com/kik4311
 [AirLift]: https://github.com/0xjohnnydev/airlift
