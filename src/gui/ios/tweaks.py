@@ -369,7 +369,7 @@ class IOSSectionContent(QWidget):
             (target or layout).addWidget(card)
             self._search_rows.append((card, tweak_id, title, description, is_compatible(tweak_id)))
 
-        def make_value_card(tweak_id,title,description,initial):
+        def make_value_card(tweak_id,title,description,initial,step=None,min_val=None,max_val=None):
             from src.gui.liquid.value_entry import GlassValueEntry
             tweak=tweaks[tweak_id]
             card=IOSCard()
@@ -383,7 +383,7 @@ class IOSSectionContent(QWidget):
             if description:
                 text_layout.addWidget(description_label(description))
             card_layout.addLayout(text_layout,1)
-            row=GlassValueEntry(title)
+            row=GlassValueEntry(title, step=step, min_val=min_val, max_val=max_val)
             row.setAccessibleDescription(description)
             switch=IOSSwitch(tweak.enabled)
             switch.setAccessibleName(self.tr('Enable value: {0}').format(title))
@@ -432,7 +432,8 @@ class IOSSectionContent(QWidget):
         def make_number_input(tweak_id,title,min_val=0,max_val=999,description='',step=1.0,target=None):
             if tweak_id not in tweaks or not is_compatible(tweak_id):
                 return
-            card,row=make_value_card(tweak_id,title,description,max(min_val,min(max_val,0)))
+            card,row=make_value_card(tweak_id,title,description,max(min_val,min(max_val,0)),
+                                     step=step, min_val=min_val, max_val=max_val)
             value=tweaks[tweak_id].value
             row.set_display_value('Not set' if value is None else _fmt_number(value))
             spec=SPECS_BY_ID.get(tweak_id)
@@ -443,6 +444,7 @@ class IOSSectionContent(QWidget):
                 row.setAccessibleDescription(spec.unavailable_reason)
             else:
                 row.clicked.connect(lambda:self._show_number_input_dialog(tweak_id,title,0,row,min_val,max_val,step))
+                row.valueChanged.connect(lambda v: tweaks[tweak_id].set_value(float(v), toggle_enabled=False))
             (target or layout).addWidget(card)
             self._search_rows.append((card,tweak_id,title,description,True))
 
