@@ -279,6 +279,27 @@ elif os.name == 'nt':
     else:
         print("[!] libimobiledevice binaries not bundled: 'idevice' folder not found")
 
+    # ------------------------------------------------------------------
+    # UPX compression: smaller bundle -> faster disk read -> faster startup.
+    # Only applied when the `upx` binary is available on PATH; builds
+    # without it are unaffected. Qt plugins and Python extension modules
+    # are excluded because UPX can break them (relocations, self-modifying
+    # code, or PyInstaller's own loader expectations). Only the main
+    # executable and pure shared libraries get compressed.
+    # ------------------------------------------------------------------
+    upx_bin = shutil.which("upx")
+    if upx_bin:
+        upx_dir = os.path.dirname(os.path.abspath(upx_bin))
+        args.append(f"--upx-dir={upx_dir}")
+        args.append("--upx-exclude=*qt*")
+        args.append("--upx-exclude=*Qt*")
+        args.append("--upx-exclude=*.pyd")
+        args.append("--upx-exclude=*.so")
+        args.append("--upx-exclude=*python*")
+        print(f"[+] UPX compression enabled: {upx_bin}")
+    else:
+        print("[!] UPX not found on PATH: skipping bundle compression")
+
 PyInstaller.__main__.run(args)
 
 if os.name == 'nt' and python3t_dll:
@@ -308,6 +329,35 @@ if platform.startswith("linux"):
             if os.path.isfile(path):
                 os.remove(path)
                 print(f"[-] Linux Fix: removed bundled system runtime {name}")
+
+    # ------------------------------------------------------------------
+    # Strip unneeded symbols from ELF binaries: smaller binary images map
+    # into memory faster and reduce the on-disk bundle size. Only applied
+    # on Linux where `strip` is reliably available; failures are ignored
+    # so a missing strip binary never breaks the build.
+    # ------------------------------------------------------------------
+    strip_bin = shutil.which("strip")
+    if strip_bin:
+        for root_dir in ("dist/GoldenNugget/_internal", "dist/GoldenNugget"):
+            if not os.path.isdir(root_dir):
+                continue
+            for dirpath, _dirs, files in os.walk(root_dir):
+                for fname in files:
+                    fpath = os.path.join(dirpath, fname)
+                    if not os.path.isfile(fpath) or os.path.islink(fpath):
+                        continue
+                    try:
+                        with open(fpath, "rb") as fh:
+                            magic = fh.read(4)
+                        if magic == b"\x7fELF":
+                            subprocess.run(
+                                [strip_bin, "--strip-unneeded", fpath],
+                                check=False,
+                                capture_output=True,
+                            )
+                    except OSError:
+                        pass
+        print(f"[-] Linux Fix: stripped unneeded symbols from ELF binaries")
 
 if platform == "darwin":
     _package_macos_app("dist")
