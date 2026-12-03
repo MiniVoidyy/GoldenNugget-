@@ -189,15 +189,110 @@
       "type": "BasicPlistTweak",
       "enabled": true,
       "value": true
+    },
+    "GlassBlurRadius": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": 0
+    },
+    "GlassOpacity": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": 0
+    },
+    "GlassBackgroundBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassVibration": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassAnimation": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassTransparency": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassReflectionIntensity": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": 0
+    },
+    "GlassFrostedEffect": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassBorderGlow": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassLightPass": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassCornerRadius": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": 0
+    },
+    "GlassSheetBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassModalBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassControlCenterBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassNotificationBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassFolderBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassAppSwitcherBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassLockScreenBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "GlassHomeScreenBlur": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
     }
   },
   "metadata": {
     "version": 2,
-    "description": "iPad 9 Performance Preset - Maximum performance, zero visuals. Disables all Liquid Glass effects, all analytics/telemetry/diagnostics daemons, and SpringBoard parallax. Safe to apply - no experimental multitasking tweaks included.",
+    "description": "iPad 9 Maximum Performance Preset - All Liquid Glass effects disabled (blur, opacity, vibration, animation, transparency, reflections, shadows, glows, light passes, corner radius, sheet/modal/Control Center/notification/folder/app switcher/lock screen/home screen blur) + 94 safe daemon disables. No experimental multitasking tweaks.",
     "device_model": "iPad",
     "ios_version": "Unknown",
     "created_at": 1767388800,
     "updated_at": 1767388800,
-    "tags": ["performance", "ipad", "liquid-glass", "daemons", "battery", "ram", "safe"]
+    "tags": ["performance", "ipad", "liquid-glass", "daemons", "battery", "ram", "safe", "maximum-performance"]
   }
 }
