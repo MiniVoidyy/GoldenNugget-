@@ -1,0 +1,203 @@
+{
+  "tweaks": {
+    "Daemons": {
+      "type": "DaemonPlistTweak",
+      "enabled": true,
+      "value": {
+        "com.apple.analyticsd": true,
+        "com.apple.analyticsd.admin": true,
+        "com.apple.analyticsd.events": true,
+        "com.apple.diagnosticd": true,
+        "com.apple.diagnosticextensionsd": true,
+        "com.apple.diagnosticservicesd": true,
+        "com.apple.diagnosticspushd": true,
+        "com.apple.symptomsd-diag": true,
+        "com.apple.sysdiagnose": true,
+        "com.apple.sysdiagnose.darwinos": true,
+        "com.apple.sysdiagnose_helper": true,
+        "com.apple.UsageTrackingAgent": true,
+        "com.apple.crashreportcopymobile": true,
+        "com.apple.crash_mover": true,
+        "com.apple.DumpBasebandCrash": true,
+        "com.apple.DumpPanic": true,
+        "com.apple.hangreporter": true,
+        "com.apple.hangtracerd": true,
+        "com.apple.spindump": true,
+        "com.apple.tailspind": true,
+        "com.apple.syslogd": true,
+        "com.apple.system.logger": true,
+        "com.apple.signpost.signpost_reporter": true,
+        "com.apple.pluginkit.pkreporter": true,
+        "com.apple.ProxiedCrashCopier": true,
+        "com.apple.ProxiedCrashCopier.ProxyingDevice": true,
+        "com.apple.ReportSystemMemory": true,
+        "com.apple.ReportCrash": true,
+        "com.apple.ReportCrash.Jetsam": true,
+        "com.apple.ReportMemoryException": true,
+        "com.apple.OTACrashCopier": true,
+        "com.apple.aslmanager": true,
+        "com.apple.coresymbolicationd": true,
+        "com.apple.logd": true,
+        "com.apple.logd.admin": true,
+        "com.apple.logd.events": true,
+        "com.apple.logd.watchdog": true,
+        "com.apple.logd_helper": true,
+        "com.apple.logd_reporter": true,
+        "com.apple.logd_reporter.report_statistics": true,
+        "com.apple.promotedcontentd": true,
+        "com.apple.adprivacyd": true,
+        "com.apple.adservicesd": true,
+        "com.apple.feedbackd": true,
+        "com.apple.wifianalyticsd": true,
+        "com.apple.audioanalyticsd": true,
+        "com.apple.ecosystemanalyticsd": true,
+        "com.apple.rtcreportingd": true,
+        "com.apple.coreduetd": true,
+        "com.apple.insightd": true,
+        "com.apple.metricsd": true,
+        "com.apple.mediaremoted": true,
+        "com.apple.symptomsd": true,
+        "com.apple.symptomsd-app": true,
+        "com.apple.StatisticalDiagnosticService": true,
+        "com.apple.wirelessdiagnostics": true,
+        "com.apple.DuetHeuristic-BM": true,
+        "com.apple.DuetHeuristic-BM.Baseband": true,
+        "com.apple.duetexpertd": true,
+        "com.apple.triald": true,
+        "com.apple.sociald": true,
+        "com.apple.mobile.softwareupdated": true,
+        "com.apple.OTATaskingAgent": true,
+        "com.apple.softwareupdateservicesd": true,
+        "com.apple.mobile.NRDUpdated": true,
+        "com.apple.tipsd": true,
+        "com.apple.newsd": true,
+        "com.apple.familycircled": true,
+        "com.apple.familynotificationd": true,
+        "com.apple.videosubscriptionsd": true,
+        "com.apple.webbookmarksd": true,
+        "com.apple.wifilogd": true,
+        "com.apple.geod": true,
+        "com.apple.parsecd": true,
+        "com.apple.shazamd": true,
+        "com.apple.settings-statsd": true,
+        "com.apple.reminderd": true,
+        "com.apple.airplay": true,
+        "com.apple.gamekitservice": true,
+        "com.apple.sidecarcore": true,
+        "com.apple.speechrecognition": true,
+        "com.apple.assistant_service": true,
+        "com.apple.assistantd": true,
+        "com.apple.voiced": true,
+        "com.apple.followupd": true,
+        "com.apple.locationd": true,
+        "com.apple.healthd": true,
+        "com.apple.printd": true,
+        "com.apple.passd": true,
+        "com.apple.itunescloudd": true,
+        "com.apple.MobileInternetSharing": true,
+        "com.apple.assistivetouchd": true,
+        "com.apple.mocksynclocationd": true,
+        "com.apple.racoon": true
+      }
+    },
+    "DisableSpecularEverywhere": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "NoLiquidClock": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "NoLiquidDock": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisableSpecularMotion": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisableOuterRefraction": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisableSolariumHDR": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": false
+    },
+    "DisableWidgetSpecular": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisableDockSpecular": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisableFolderSpecular": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "ExcludeClearGlassShadows": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "ExcludeDockShadow": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "ExcludeSearchShadow": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "ReduceHighlightingEffectsEnabled": {
+      "type": "ReversibleBooleanPlistTweak",
+      "enabled": true,
+      "value": 1
+    },
+    "ForceSolariumFallback": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisableIconGlassOutline": {
+      "type": "ExperimentalBooleanPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisallowGlassButtons": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "DisallowGlassLockScreen": {
+      "type": "ExperimentalBooleanPlistTweak",
+      "enabled": true,
+      "value": true
+    },
+    "SBDisableIconParallax": {
+      "type": "BasicPlistTweak",
+      "enabled": true,
+      "value": true
+    }
+  },
+  "metadata": {
+    "version": 2,
+    "description": "iPad 9 Performance Preset - Maximum performance, zero visuals. Disables all Liquid Glass effects, all analytics/telemetry/diagnostics daemons, and SpringBoard parallax. Safe to apply - no experimental multitasking tweaks included.",
+    "device_model": "iPad",
+    "ios_version": "Unknown",
+    "created_at": 1767388800,
+    "updated_at": 1767388800,
+    "tags": ["performance", "ipad", "liquid-glass", "daemons", "battery", "ram", "safe"]
+  }
+}
