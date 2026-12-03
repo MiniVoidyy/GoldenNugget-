@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>org.goldenshq.GoldenNugget</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>GoldenNugget</name>
+  <summary>iOS customization tool for desktop</summary>
+
+  <description>
+    <p>Unlock your device's full potential with GoldenNugget. Customize your
+    iPhone or iPad with animated wallpapers, disable pesky daemons, tweak the
+    status bar, manage passcode themes, icon themes, SpringBoard options and
+    more — all from your desktop.</p>
+    <p>GoldenNugget communicates with your device over USB/Wi-Fi using
+    libimobiledevice/usbmuxd and pymobiledevice3.</p>
+  </description>
+
+  <developer>
+    <name>awesomenull-dev</name>
+    <homepage>https://github.com/GoldensHQ/GoldenNugget</homepage>
+  </developer>
+
+  <url type="homepage">https://github.com/GoldensHQ/GoldenNugget</url>
+  <url type="bugtracker">https://github.com/GoldensHq/GoldenNugget/issues</url>
+
+  <icon name="org.goldenshq.GoldenNugget"/>
+
+  <launchable type="desktop-id">org.goldenshq.GoldenNugget.desktop</launchable>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/GoldensHQ/GoldenNugget/main/docs/screenshots/home.png</image>
+      <caption>GoldenNugget home screen</caption>
+    </screenshot>
+  </screenshots>
+
+  <content rating type="generic">
+    <content-descriptor type="usage">
+      <content-descriptor type="user-data"/>
+    </content-descriptor>
+  </content>
+
+  <releases>
+    <release version="9.7.12" date="2026-01-01"/>
+  </releases>
+</component>

@@ -1,0 +1,54 @@
+id: org.goldenshq.GoldenNugget
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: goldennugget
+separate-locales: false
+
+finish-args:
+  # USB access to iOS devices via usbmuxd / libimobiledevice (pymobiledevice3)
+  - --device=all
+  - --share=network
+  - --filesystem=home
+  - --talk-name=org.freedesktop.UDisks2
+  - --socket=session-bus
+  - --talk-name=org.freedesktop.NetworkManager
+
+build-options:
+  build-args:
+    - --device=all
+    - --share=network
+
+modules:
+  - name: goldennugget
+    buildsystem: simple
+    build-commands:
+      # Install the pinned Python dependencies. PySide6's manylinux wheel
+      # ships Qt 6 libraries, so no separate Qt runtime is required.
+      - |
+        set -eo pipefail
+        installed=0
+        for attempt in 1 2 3 4; do
+          if pip install --no-cache-dir --prefix=/app -r requirements.txt; then
+            installed=1
+            break
+          fi
+          echo "pip install failed (attempt $attempt/4), retrying in 30s"
+          sleep 30
+        done
+        if [ "$installed" -ne 1 ]; then
+          echo "requirements.txt not installable after 4 attempts" >&2
+          exit 1
+        done
+      - mkdir -p /app/share/org.goldenshq.GoldenNugget
+      # Bundle the application source (main_app.py adds src/qt to sys.path
+      # relative to itself, so the whole tree must ship together).
+      - cp -a . /app/share/org.goldenshq.GoldenNugget/
+      - install -D -m 0755 packaging/flatpak/goldennugget.sh /app/bin/goldennugget
+      # Ship the icon + desktop file at well-known locations for the app
+      # stream and software centers.
+      - install -D -m 0644 packaging/flatpak/org.goldenshq.GoldenNugget.desktop /app/share/applications/org.goldenshq.GoldenNugget.desktop
+      - install -D -m 0644 packaging/flatpak/goldennugget.png /app/share/icons/hicolor/256x256/apps/org.goldenshq.GoldenNugget.png
+    sources:
+      - type: dir
+        path: .

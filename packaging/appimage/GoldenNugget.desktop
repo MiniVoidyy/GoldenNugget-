@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=GoldenNugget
+Comment=Customize your iOS device — animated wallpapers, daemons, status bar tweaks and more
+Exec=goldennugget
+Icon=goldennugget
+Terminal=false
+Type=Application
+Categories=System;Settings;
+StartupNotify=true
+Keywords=ios;iphone;ipad;jailbreak;tweak;customization;goldennugget;
+X-AppImage-BuildId=1

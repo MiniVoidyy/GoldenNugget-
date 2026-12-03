@@ -1,0 +1,102 @@
+name: Build GoldenNugget AppImage
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_for_linux:
+        description: 'Build Linux x86_64 AppImage'
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches: [main, release]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build-appimage:
+    if: ${{ github.event_name == 'push' || github.event.inputs.build_for_linux == 'true' }}
+    name: Linux x86_64 AppImage
+    # Build inside the glibc 2.34 manylinux container so the shipped AppImage
+    # runs on Ubuntu 22.04 / Debian 12 / RHEL 9 and newer (same floor as the
+    # regular Linux build in build.yml).
+    container:
+      image: quay.io/pypa/manylinux_2_34_x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Install Rust + build dependencies
+        run: |
+          yum install -y -q dbus-devel
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Install Python 3.15 (glibc 2.17 floor)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          uv python install 3.15
+          uv venv .build-env --python 3.15
+          echo "$GITHUB_WORKSPACE/.build-env/bin" >> "$GITHUB_PATH"
+
+      - name: Build gn-sideload engine
+        run: bash tools/build_sideload_engine.sh
+
+      - name: Install Python dependencies
+        run: |
+          set -uo pipefail
+          installed=0
+          for attempt in 1 2 3 4; do
+            if uv pip install --python .build-env/bin/python -U pip setuptools wheel \
+              && UV_HTTP_TIMEOUT=60 uv pip install --python .build-env/bin/python -r requirements.txt; then
+              installed=1
+              break
+            fi
+            echo "::warning::dependency install failed (attempt $attempt/4) - retrying in 30s"
+            sleep 30
+          done
+          if [ "$installed" -ne 1 ]; then
+            echo "::error::requirements.txt still not installable after 4 attempts"
+            exit 1
+          fi
+          uv pip check --python .build-env/bin/python
+
+      - name: Build PyInstaller bundle (Linux)
+        run: python compile.py
+
+      - name: Glibc floor gate
+        run: python tools/check_glibc_floor.py dist/GoldenNugget/_internal
+
+      - name: Verify bundled engine
+        run: |
+          engine=$(find dist/GoldenNugget -name gn-sideload -perm -u+x | head -1)
+          if [ -z "$engine" ]; then
+            echo "::error::gn-sideload was not bundled into the frozen app"
+            exit 1
+          fi
+          echo "Engine bundled at $engine"
+
+      - name: Build AppImage
+        run: bash packaging/appimage/build-appimage.sh dist/GoldenNugget
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: GoldenNugget_AppImage
+          path: dist/appimage/*.AppImage
+          if-no-files-found: error
+
+      - name: Publish AppImage as release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/appimage/*.AppImage
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

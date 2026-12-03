@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+
+# Resolve the real AppDir location. This script is the AppImage entry point
+# (AppRun) and may also be referenced via usr/bin/goldennugget -> ../AppRun.
+SELF="$(readlink -f "$0")"
+HERE="$(dirname "$SELF")"
+export APPDIR="$HERE"
+
+# The PyInstaller onedir bundle must run from its own directory so it can
+# locate its _internal/ payload, the bundled Qt libraries, and the
+# gn-sideload engine.
+cd "$HERE/opt/goldennugget"
+
+exec ./GoldenNugget "$@"

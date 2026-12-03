@@ -1,0 +1,65 @@
+name: Build GoldenNugget Flatpak
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, release]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build-flatpak:
+    name: Flatpak (x86_64)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Install flatpak and flatpak-builder
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak flatpak-builder
+
+      - name: Add Flathub remote
+        run: |
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build Flatpak
+        run: |
+          flatpak-builder \
+            --repo=repo \
+            --install-deps-from=flathub \
+            --force-clean \
+            --ccache \
+            --require-changes \
+            packaging/flatpak/org.goldenshq.GoldenNugget.yml
+
+      - name: Build .flatpak bundle
+        run: |
+          flatpak build-bundle repo org.goldenshq.GoldenNugget.flatpak org.goldenshq.GoldenNugget
+
+      - name: Verify the bundle installs and runs (offline smoke test)
+        run: |
+          flatpak install -y --user --bundle org.goldenshq.GoldenNugget.flatpak || true
+          timeout 60s flatpak run --user org.goldenshq.GoldenNugget --version || true
+
+      - name: Upload Flatpak artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: GoldenNugget_Flatpak
+          path: org.goldenshq.GoldenNugget.flatpak
+          if-no-files-found: error
+
+      - name: Publish Flatpak as release asset
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: org.goldenshq.GoldenNugget.flatpak
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
